@@ -1,12 +1,12 @@
-package com.desafio.coupon;
+package com.desafio.cupom;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
-public class CouponApiApplication {
+public class CupomApiApplication {
 
     public static void main(String[] args) {
-        SpringApplication.run(CouponApiApplication.class, args);
+        SpringApplication.run(CupomApiApplication.class, args);
     }
 }

@@ -12,10 +12,10 @@
     </parent>
 
     <groupId>com.desafio</groupId>
-    <artifactId>coupon-api</artifactId>
+    <artifactId>cupom-api</artifactId>
     <version>0.0.1-SNAPSHOT</version>
-    <name>coupon-api</name>
-    <description>Coupon management API for a technical challenge</description>
+    <name>cupom-api</name>
+    <description>API de gerenciamento de cupons para desafio tecnico</description>
 
     <properties>
         <java.version>17</java.version>
@@ -61,7 +61,7 @@
     </dependencies>
 
     <build>
-        <finalName>coupon-api</finalName>
+        <finalName>cupom-api</finalName>
         <plugins>
             <plugin>
                 <groupId>org.springframework.boot</groupId>

@@ -1,4 +1,4 @@
-package com.desafio.coupon.controller;
+package com.desafio.cupom.controller;
 
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasSize;
@@ -10,8 +10,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.desafio.coupon.dto.CreateCouponRequest;
-import com.desafio.coupon.dto.UpdateCouponRequest;
+import com.desafio.cupom.dto.AtualizarCupomRequisicao;
+import com.desafio.cupom.dto.CriarCupomRequisicao;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.math.BigDecimal;
@@ -28,7 +28,7 @@ import org.springframework.test.web.servlet.MvcResult;
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
-class CouponControllerIntegrationTest {
+class CupomControllerIntegrationTest {
 
     @Autowired
     private MockMvc mockMvc;
@@ -37,100 +37,100 @@ class CouponControllerIntegrationTest {
     private ObjectMapper objectMapper;
 
     @Test
-    void shouldCreateCouponAndReturnLocationHeader() throws Exception {
-        CreateCouponRequest request = new CreateCouponRequest(
+    void deveCriarCupomERetornarCabecalhoLocation() throws Exception {
+        CriarCupomRequisicao requisicao = new CriarCupomRequisicao(
                 "in-10@a1",
                 new BigDecimal("10"),
                 LocalDate.now().plusDays(20)
         );
 
-        mockMvc.perform(post("/coupons")
+        mockMvc.perform(post("/cupons")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(request)))
+                        .content(objectMapper.writeValueAsString(requisicao)))
                 .andExpect(status().isCreated())
                 .andExpect(header().exists("Location"))
-                .andExpect(jsonPath("$.code").value("IN10A1"))
-                .andExpect(jsonPath("$.discountValue").value(10.00))
-                .andExpect(jsonPath("$.deleted").value(false));
+                .andExpect(jsonPath("$.codigo").value("IN10A1"))
+                .andExpect(jsonPath("$.valorDesconto").value(10.00))
+                .andExpect(jsonPath("$.excluido").value(false));
     }
 
     @Test
-    void shouldRejectInvalidRequestWithFieldErrors() throws Exception {
-        CreateCouponRequest request = new CreateCouponRequest(
+    void deveRejeitarRequisicaoInvalidaComErrosDeCampo() throws Exception {
+        CriarCupomRequisicao requisicao = new CriarCupomRequisicao(
                 "",
                 BigDecimal.ZERO,
                 LocalDate.now().minusDays(1)
         );
 
-        mockMvc.perform(post("/coupons")
+        mockMvc.perform(post("/cupons")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(request)))
+                        .content(objectMapper.writeValueAsString(requisicao)))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message").value("Validation failed"))
-                .andExpect(jsonPath("$.fieldErrors[*].field", hasItem("code")))
-                .andExpect(jsonPath("$.fieldErrors[*].field", hasItem("discountValue")))
-                .andExpect(jsonPath("$.fieldErrors[*].field", hasItem("expirationDate")));
+                .andExpect(jsonPath("$.mensagem").value("Falha de validacao"))
+                .andExpect(jsonPath("$.errosDeCampo[*].campo", hasItem("codigo")))
+                .andExpect(jsonPath("$.errosDeCampo[*].campo", hasItem("valorDesconto")))
+                .andExpect(jsonPath("$.errosDeCampo[*].campo", hasItem("dataExpiracao")));
     }
 
     @Test
-    void shouldListOnlyActiveCouponsAfterSoftDelete() throws Exception {
-        long id = createCouponAndReturnId("dl-20@a2");
+    void deveBuscarApenasCuponsAtivosAposExclusaoLogica() throws Exception {
+        long id = criarCupomERetornarId("dl-20@a2");
 
-        mockMvc.perform(delete("/coupons/{id}", id))
+        mockMvc.perform(delete("/cupons/{id}", id))
                 .andExpect(status().isNoContent());
 
-        mockMvc.perform(get("/coupons/{id}", id))
+        mockMvc.perform(get("/cupons/{id}", id))
                 .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.message").value("Coupon not found"));
+                .andExpect(jsonPath("$.mensagem").value("Cupom nao encontrado"));
     }
 
     @Test
-    void shouldUpdateCoupon() throws Exception {
-        long id = createCouponAndReturnId("up-30@a3");
-        UpdateCouponRequest request = new UpdateCouponRequest(
+    void deveAtualizarCupom() throws Exception {
+        long id = criarCupomERetornarId("up-30@a3");
+        AtualizarCupomRequisicao requisicao = new AtualizarCupomRequisicao(
                 "up-31@b4",
                 new BigDecimal("31.5"),
                 LocalDate.now().plusDays(30)
         );
 
-        mockMvc.perform(put("/coupons/{id}", id)
+        mockMvc.perform(put("/cupons/{id}", id)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(request)))
+                        .content(objectMapper.writeValueAsString(requisicao)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.code").value("UP31B4"))
-                .andExpect(jsonPath("$.discountValue").value(31.50));
+                .andExpect(jsonPath("$.codigo").value("UP31B4"))
+                .andExpect(jsonPath("$.valorDesconto").value(31.50));
     }
 
     @Test
-    void shouldListCoupons() throws Exception {
-        createCouponAndReturnId("ls-40@a4");
+    void deveListarCupons() throws Exception {
+        criarCupomERetornarId("ls-40@a4");
 
-        mockMvc.perform(get("/coupons"))
+        mockMvc.perform(get("/cupons"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(org.hamcrest.Matchers.greaterThanOrEqualTo(1))));
     }
 
     @Test
-    void shouldExposeOpenApiDocs() throws Exception {
+    void deveExporDocumentacaoOpenApi() throws Exception {
         mockMvc.perform(get("/v3/api-docs"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.info.title").value("Coupon API"));
+                .andExpect(jsonPath("$.info.title").value("API de Cupons"));
     }
 
-    private long createCouponAndReturnId(String code) throws Exception {
-        CreateCouponRequest request = new CreateCouponRequest(
-                code,
+    private long criarCupomERetornarId(String codigo) throws Exception {
+        CriarCupomRequisicao requisicao = new CriarCupomRequisicao(
+                codigo,
                 new BigDecimal("10"),
                 LocalDate.now().plusDays(20)
         );
 
-        MvcResult result = mockMvc.perform(post("/coupons")
+        MvcResult resultado = mockMvc.perform(post("/cupons")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(request)))
+                        .content(objectMapper.writeValueAsString(requisicao)))
                 .andExpect(status().isCreated())
                 .andReturn();
 
-        JsonNode json = objectMapper.readTree(result.getResponse().getContentAsString());
+        JsonNode json = objectMapper.readTree(resultado.getResponse().getContentAsString());
         return json.get("id").asLong();
     }
 }

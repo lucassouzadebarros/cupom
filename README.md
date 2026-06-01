@@ -1,4 +1,4 @@
-# Coupon API
+# API de Cupons
 
 API REST para gerenciamento de cupons de desconto, desenvolvida em Java 17 com Spring Boot.
 
@@ -16,12 +16,12 @@ API REST para gerenciamento de cupons de desconto, desenvolvida em Java 17 com S
 
 ## Decisões técnicas
 
-- A regra de negócio fica na entidade `Coupon`, principalmente criação, sanitização, validação de desconto, validação de expiração e soft delete.
+- A regra de negócio fica na entidade `Cupom`, principalmente criação, sanitização, validação de desconto, validação de expiração e exclusão lógica.
 - DTOs são separados da entidade para evitar exposição direta do modelo de persistência.
-- O soft delete usa o campo `deleted` e filtro automático com Hibernate `@SQLRestriction("deleted = false")`.
-- `@SQLDelete` foi adicionado para proteger o comportamento caso algum fluxo use exclusão via repository.
+- A exclusão lógica usa o campo `excluido` e filtro automático com Hibernate `@SQLRestriction("excluido = false")`.
+- `@SQLDelete` foi adicionado para proteger o comportamento caso algum fluxo use exclusão via repositório.
 - A API possui tratamento global de exceções com `@RestControllerAdvice`.
-- As respostas de erro seguem um formato padronizado com `timestamp`, `status`, `error`, `message`, `path` e `fieldErrors`.
+- As respostas de erro seguem um formato padronizado com `dataHora`, `status`, `erro`, `mensagem`, `caminho` e `errosDeCampo`.
 - O código dos cupons é sanitizado removendo caracteres não alfanuméricos e convertido para maiúsculas. Após a sanitização, deve conter exatamente 6 caracteres.
 - O desconto aceita valores entre `0.01` e `100.00`.
 
@@ -54,9 +54,9 @@ http://localhost:8080/h2-console
 Dados padrão do H2:
 
 ```text
-JDBC URL: jdbc:h2:mem:coupondb
-User: sa
-Password:
+JDBC URL: jdbc:h2:mem:cupomdb
+Usuário: sa
+Senha:
 ```
 
 ## Como executar com Docker
@@ -75,62 +75,88 @@ Esse comando sobe:
 ### Criar cupom
 
 ```http
-POST /coupons
+POST /cupons
 Content-Type: application/json
 ```
 
 ```json
 {
-  "code": "AB-12@C3",
-  "discountValue": 15.5,
-  "expirationDate": "2026-12-31"
+  "codigo": "AB-12@C3",
+  "valorDesconto": 15.5,
+  "dataExpiracao": "2026-12-31"
 }
 ```
 
 ### Listar cupons ativos
 
 ```http
-GET /coupons
+GET /cupons
 ```
 
 ### Buscar cupom ativo por id
 
 ```http
-GET /coupons/{id}
+GET /cupons/{id}
 ```
 
 ### Atualizar cupom ativo
 
 ```http
-PUT /coupons/{id}
+PUT /cupons/{id}
 Content-Type: application/json
 ```
 
 ```json
 {
-  "code": "XY-98@Z7",
-  "discountValue": 20,
-  "expirationDate": "2026-12-31"
+  "codigo": "XY-98@Z7",
+  "valorDesconto": 20,
+  "dataExpiracao": "2026-12-31"
 }
 ```
 
 ### Excluir cupom
 
 ```http
-DELETE /coupons/{id}
+DELETE /cupons/{id}
 ```
 
-A exclusão é lógica. O registro permanece no banco com `deleted = true` e deixa de aparecer nas consultas.
+A exclusão é lógica. O registro permanece no banco com `excluido = true` e deixa de aparecer nas consultas.
+
+## Exemplo de resposta
+
+```json
+{
+  "id": 1,
+  "codigo": "AB12C3",
+  "valorDesconto": 15.5,
+  "dataExpiracao": "2026-12-31",
+  "excluido": false,
+  "criadoEm": "2026-06-01T12:00:00",
+  "atualizadoEm": "2026-06-01T12:00:00"
+}
+```
+
+## Exemplo de erro
+
+```json
+{
+  "dataHora": "2026-06-01T15:00:00Z",
+  "status": 400,
+  "erro": "Bad Request",
+  "mensagem": "Falha de validacao",
+  "caminho": "/cupons",
+  "errosDeCampo": [
+    {
+      "campo": "codigo",
+      "mensagem": "codigo e obrigatorio"
+    }
+  ]
+}
+```
 
 ## Testes
 
 Executar testes:
-
-```bash
-mvn test
-```
-
-Gerar relatório de cobertura:
 
 ```bash
 mvn test
@@ -150,11 +176,11 @@ target/site/jacoco/index.html
 - Garantia de 6 caracteres após sanitização.
 - Validação de data de expiração.
 - Validação de desconto.
-- Soft delete com campo `deleted`.
-- Filtro automático para esconder registros deletados.
+- Exclusão lógica com campo `excluido`.
+- Filtro automático para esconder registros excluídos.
 - DTO separado da entidade.
-- `BusinessException` e `ResourceNotFoundException`.
-- `GlobalExceptionHandler`.
+- `ExcecaoDeNegocio` e `ExcecaoRecursoNaoEncontrado`.
+- `TratadorGlobalDeExcecoes`.
 - Uso de `ResponseEntity`.
 - Respostas de erro padronizadas.
 - Bean Validation.

@@ -1,4 +1,4 @@
-package com.desafio.coupon.config;
+package com.desafio.cupom.config;
 
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.info.Info;
@@ -6,14 +6,14 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 @Configuration
-public class OpenApiConfig {
+public class ConfiguracaoOpenApi {
 
     @Bean
-    public OpenAPI couponApiOpenApi() {
+    public OpenAPI cupomApiOpenApi() {
         return new OpenAPI()
                 .info(new Info()
-                        .title("Coupon API")
+                        .title("API de Cupons")
                         .version("v1")
-                        .description("API for managing discount coupons"));
+                        .description("API para gerenciar cupons de desconto"));
     }
 }
